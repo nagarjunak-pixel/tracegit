@@ -97,7 +97,7 @@ Designed and engineered by **Nagarjuna Kamireddy** (`@nagarjunak-pixel`). Releas
 
 ## Author & Canonical Portfolio
 
-Engineered by **Nagarjuna Reddy Kamireddy** (*Principal / Lead AI Architect · Dubai, UAE*).
+Engineered by **Nagarjuna Reddy Kamireddy** (*Lead AI Architect*).
 - **Architecture Portfolio & Case Studies:** [https://nagarjunak-pixel.github.io/](https://nagarjunak-pixel.github.io/)
 - **Open-Source Suite:** [https://nagarjunak-pixel.github.io/projects.html#tracegit](https://nagarjunak-pixel.github.io/projects.html#tracegit)
 - **GitHub:** [@nagarjunak-pixel](https://github.com/nagarjunak-pixel) · **LinkedIn:** [in/nagarjuna-kamireddy](https://linkedin.com/in/nagarjuna-kamireddy)
