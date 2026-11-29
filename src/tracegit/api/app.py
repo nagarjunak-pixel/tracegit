@@ -10,11 +10,23 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from tracegit import __version__
 from tracegit.audit.ollama_traces import default_trace_audit_path, run_real_trace_ollama_audit
+from tracegit.gate.delta_residue_pruner import (
+    DiffHunkSpec,
+    PrunedResidueReport,
+    analyze_delta_residue,
+)
 from tracegit.gate.regression_gate import bisect_first_failure, evaluate_regression_gate
 from tracegit.kernels.native_diff import active_backend_name
 from tracegit.store.dag_store import TraceStore, seed_default_demo_store
-from tracegit.types import GateVerdict, RealTraceAuditReport, TraceCommit, TraceDiffReport
+from tracegit.types import (
+    GateVerdict,
+    RealTraceAuditReport,
+    TraceCommit,
+    TraceDiffReport,
+    TraceStep,
+)
 
 
 class DiffRequest(BaseModel):
@@ -22,10 +34,15 @@ class DiffRequest(BaseModel):
     candidate_commit_id: str
 
 
+class PruneResidueRequest(BaseModel):
+    steps: list[TraceStep]
+    hunks: list[DiffHunkSpec]
+
+
 def create_app(db_path: Path | str = ":memory:") -> FastAPI:
     app = FastAPI(
         title="tracegit — Git for AI Agent Execution Traces, CI Gate & MCP Server",
-        version="1.0.0",
+        version=__version__,
     )
     app.add_middleware(
         CORSMiddleware,
@@ -40,7 +57,7 @@ def create_app(db_path: Path | str = ":memory:") -> FastAPI:
         return {
             "status": "ok",
             "service": "tracegit",
-            "version": "1.0.0",
+            "version": __version__,
             "kernel_backend": active_backend_name(),
         }
 
@@ -59,6 +76,10 @@ def create_app(db_path: Path | str = ":memory:") -> FastAPI:
     @app.get("/api/v1/bisect")
     def api_bisect(good_id: str, bad_id: str) -> dict[str, object]:
         return bisect_first_failure(store, good_id, bad_id)
+
+    @app.post("/api/v1/prune-residue", response_model=PrunedResidueReport)
+    def api_prune_residue(req: PruneResidueRequest) -> PrunedResidueReport:
+        return analyze_delta_residue(req.steps, req.hunks)
 
     @app.get("/api/v1/audit/ollama", response_model=RealTraceAuditReport)
     def api_audit_ollama(refresh: bool = False) -> RealTraceAuditReport:

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tracegit"
-version = "1.0.0"
+version = "1.1.0"
 description = "Git-like local history for AI agent traces — SQLite/SHA-256 Merkle store, C++20 edit-distance diff/bisect, loop detection, CI gate, MCP server. Prototype"
 readme = "README.md"
 license = { text = "MIT" }
