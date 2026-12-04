@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -18,6 +18,12 @@ from tracegit.gate.delta_residue_pruner import (
     analyze_delta_residue,
 )
 from tracegit.gate.regression_gate import bisect_first_failure, evaluate_regression_gate
+from tracegit.gate.spec_and_review_gate import (
+    CombinedPRGateReport,
+    ReviewDiffHunk,
+    evaluate_spec_ambiguity_gate,
+    score_legoreview_diff_hunks,
+)
 from tracegit.kernels.native_diff import active_backend_name
 from tracegit.store.dag_store import TraceStore, seed_default_demo_store
 from tracegit.types import (
@@ -37,6 +43,12 @@ class DiffRequest(BaseModel):
 class PruneResidueRequest(BaseModel):
     steps: list[TraceStep]
     hunks: list[DiffHunkSpec]
+
+
+class ReviewPRRequest(BaseModel):
+    spec_text: str
+    target_files: list[str] = []
+    hunks: list[ReviewDiffHunk]
 
 
 def create_app(db_path: Path | str = ":memory:") -> FastAPI:
@@ -80,6 +92,15 @@ def create_app(db_path: Path | str = ":memory:") -> FastAPI:
     @app.post("/api/v1/prune-residue", response_model=PrunedResidueReport)
     def api_prune_residue(req: PruneResidueRequest) -> PrunedResidueReport:
         return analyze_delta_residue(req.steps, req.hunks)
+
+    @app.post("/api/v1/review-pr", response_model=CombinedPRGateReport)
+    def api_review_pr(req: ReviewPRRequest) -> CombinedPRGateReport:
+        try:
+            spec_rep = evaluate_spec_ambiguity_gate(req.spec_text, target_files=req.target_files)
+            diff_rep = score_legoreview_diff_hunks(req.hunks)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return CombinedPRGateReport(spec_gate=spec_rep, diff_review=diff_rep)
 
     @app.get("/api/v1/audit/ollama", response_model=RealTraceAuditReport)
     def api_audit_ollama(refresh: bool = False) -> RealTraceAuditReport:
