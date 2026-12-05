@@ -8,6 +8,11 @@ from tracegit.gate.delta_residue_pruner import (
     analyze_delta_residue,
     prune_exploration_steps,
 )
+from tracegit.gate.merge_risk_lanes import (
+    MergeRiskAssessment,
+    OrthogonalMergeRiskScorer,
+    PullRequestSlice,
+)
 from tracegit.gate.spec_and_review_gate import (
     LEGOREVIEW_CATEGORIES,
     CombinedPRGateReport,
@@ -19,7 +24,7 @@ from tracegit.gate.spec_and_review_gate import (
     score_legoreview_diff_hunks,
 )
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 __all__ = [
     "CombinedPRGateReport",
@@ -27,7 +32,10 @@ __all__ = [
     "HunkReviewFinding",
     "LEGOREVIEW_CATEGORIES",
     "LegoReviewReport",
+    "MergeRiskAssessment",
+    "OrthogonalMergeRiskScorer",
     "PrunedResidueReport",
+    "PullRequestSlice",
     "ReviewDiffHunk",
     "SpecAmbiguityReport",
     "__version__",

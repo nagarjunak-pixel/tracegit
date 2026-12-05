@@ -17,6 +17,11 @@ from tracegit.gate.delta_residue_pruner import (
     PrunedResidueReport,
     analyze_delta_residue,
 )
+from tracegit.gate.merge_risk_lanes import (
+    MergeRiskAssessment,
+    OrthogonalMergeRiskScorer,
+    PullRequestSlice,
+)
 from tracegit.gate.regression_gate import bisect_first_failure, evaluate_regression_gate
 from tracegit.gate.spec_and_review_gate import (
     CombinedPRGateReport,
@@ -49,6 +54,11 @@ class ReviewPRRequest(BaseModel):
     spec_text: str
     target_files: list[str] = []
     hunks: list[ReviewDiffHunk]
+
+
+class MergeRiskRequest(BaseModel):
+    package_id: str
+    prs: list[PullRequestSlice]
 
 
 def create_app(db_path: Path | str = ":memory:") -> FastAPI:
@@ -101,6 +111,13 @@ def create_app(db_path: Path | str = ":memory:") -> FastAPI:
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return CombinedPRGateReport(spec_gate=spec_rep, diff_review=diff_rep)
+
+    @app.post("/api/v1/merge-risk", response_model=MergeRiskAssessment)
+    def api_merge_risk(req: MergeRiskRequest) -> MergeRiskAssessment:
+        try:
+            return OrthogonalMergeRiskScorer().score_work_package(req.package_id, req.prs)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @app.get("/api/v1/audit/ollama", response_model=RealTraceAuditReport)
     def api_audit_ollama(refresh: bool = False) -> RealTraceAuditReport:

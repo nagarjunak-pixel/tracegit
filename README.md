@@ -5,7 +5,7 @@
 [![C++20 Native](https://img.shields.io/badge/C%2B%2B20-Wagner--Fischer%20%2B%20Thrash-00599C.svg)](csrc/tracegit_kernels.cpp)
 [![MCP Ready](https://img.shields.io/badge/MCP-Claude%20Code%20%7C%20Cursor-8B5CF6.svg)](src/tracegit/mcp/server.py)
 [![Coverage 97.55%](https://img.shields.io/badge/coverage-97.55%25-10B981.svg)](tests/)
-[![Release v1.2.0](https://img.shields.io/badge/release-v1.2.0-1f6feb.svg)](https://github.com/nagarjunak-pixel/tracegit/releases/tag/v1.2.0)
+[![Release v1.3.0](https://img.shields.io/badge/release-v1.3.0-1f6feb.svg)](https://github.com/nagarjunak-pixel/tracegit/releases/tag/v1.3.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 
 > **A small, local prototype for versioning and comparing AI agent tool-call traces.**
@@ -27,6 +27,7 @@
 4. **Drop-In `MCP` Server for Claude Code & Cursor**: Exposes 4 tools over `stdio` JSON-RPC 2.0 (`tracegit_list_commits`, `tracegit_diff_commits`, `tracegit_bisect_failure`, `tracegit_evaluate_gate`) so your coding agent can debug its own trajectory regressions.
 5. **Delta Residue Attribution (`v1.1.0`, `tracegit.gate.delta_residue_pruner`, `POST /api/v1/prune-residue`)**: Replays multi-step agent trajectories and hunk symbol-dependency graphs (`arXiv:2611.34875`) to flag revertible exploration hunks and redundant failed/duplicate probes before pull-request merge while attesting SHA-256 Merkle lineage from original to pruned trace.
 6. **Pre-Code Specification Ambiguity Gate & 8-Category Modular Diff Reviewer (`v1.2.0`, `tracegit.gate.spec_and_review_gate`, `POST /api/v1/review-pr`)**: Detects contradictory persistence/mutability clauses and unbound non-functional quantifiers (`ClarifySDK`, `arXiv:2612.04314`) before code mutation, and audits pull-request diff hunks across 8 orthogonal defect categories (`LegoReview`, `arXiv:2612.00862`).
+7. **3-Lane Orthogonal Merge-Risk Scorer (`v1.3.0`, `tracegit.gate.merge_risk_lanes`, `POST /api/v1/merge-risk`)**: Scores single PRs and cross-repository AI work packages across `blast_radius`, `behavioral_complexity` (locks/concurrency/state machines), and `potential_damage` (reversible two-way vs irreversible one-way-door schema/crypto changes), routing delivery into `GREEN_AUTO_MERGE`, `YELLOW_PR_REVIEW`, or `RED_SPEC_SIGN_OFF`.
 
 ---
 
